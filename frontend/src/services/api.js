@@ -1,13 +1,22 @@
 import axios from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const resolveApiBaseUrl = () => {
+  const configured = import.meta.env.VITE_API_URL?.trim();
+  if (configured) {
+    const clean = configured.replace(/\/+$/, '');
+    return clean.endsWith('/api') ? clean : `${clean}/api`;
+  }
+  return import.meta.env.DEV ? 'http://localhost:5000/api' : '/api';
+};
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  timeout: 60000,
 });
 
 export const getStoredToken = () =>
@@ -47,7 +56,7 @@ api.interceptors.response.use(
     const message =
       error.response?.data?.message ||
       (error.code === 'ECONNABORTED'
-        ? 'Request timed out. Please check your connection.'
+        ? 'Request timed out. The server may be waking up — please try again.'
         : 'Unable to connect to TaskFlow server. Please verify the backend is running.');
     return Promise.reject({
       ...error,

@@ -1,10 +1,11 @@
 services:
   - type: web
-    name: taskflow-backend
+    name: task-flow-web-final
     env: node
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production

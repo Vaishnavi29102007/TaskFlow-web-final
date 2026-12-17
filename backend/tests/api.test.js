@@ -58,6 +58,26 @@ describe('TaskFlow End-to-End API & RBAC Verification', () => {
     }
   });
 
+  it('0. Serves root /, /api, /api/health, and allows Vercel CORS origins', async () => {
+    const rootRes = await fetch(baseUrl.replace(/\/api$/, '/'));
+    assert.equal(rootRes.status, 200);
+    const rootJson = await rootRes.json();
+    assert.equal(rootJson.success, true);
+
+    const apiRes = await fetch(baseUrl, {
+      headers: { Origin: 'https://task-flow-web-final.vercel.app' },
+    });
+    assert.equal(apiRes.status, 200);
+    assert.equal(
+      apiRes.headers.get('access-control-allow-origin'),
+      'https://task-flow-web-final.vercel.app'
+    );
+
+    const healthRes = await apiRequest('/health');
+    assert.equal(healthRes.status, 200);
+    assert.equal(healthRes.data.status, 'healthy');
+  });
+
   it('1. Registers first user as admin and second user as standard member', async () => {
     const res1 = await apiRequest('/auth/register', {
       method: 'POST',
